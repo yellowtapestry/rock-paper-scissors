@@ -1,2 +1,2 @@
 # rock-paper-scissors
-my first javascript project
+my first javascript project. Play rock, paper scissors with a CPU.
