@@ -2,10 +2,39 @@ function main() {
     let humanScore = 0;
     let computerScore = 0;
 
-    let humanChoice = getHumanChoice();
-    let computerChoice = getComputerChoice();
+    let num_games = 1
+    num_games = prompt("How many games would you like to play? ")
 
-    playRound(humanChoice, computerChoice);
+    for (let i = 0; i < num_games; i++) {
+        let humanChoice = getHumanChoice();
+        let computerChoice = getComputerChoice();
+
+        // Playing a round, and result
+        let result = playRound(humanChoice, computerChoice);
+        if (result === -1) {
+            continue; // Draw
+        } else if (result === 1) {
+            humanScore += 1; // Win
+        } else if (result === 0) {
+            computerScore += 1; // Lose, CPU wins
+        }
+    }
+
+    // Game Finished, display scores
+    console.log("All games finished.");
+    console.log("Your score: " + "["+ humanScore +"]");
+    console.log("CPU score: " + "["+computerScore +"]");
+
+    // Draw
+    if (humanScore === computerScore) {
+        console.log("Game Over. It's a tie");
+    }
+
+    if (humanScore > computerScore) {
+        console.log("Game Over. You Win!")
+    } else {
+        console.log("Game Over. You Lost...")
+    }
 }
 
 function playRound(humanChoice, computerChoice) {
@@ -42,10 +71,13 @@ function playRound(humanChoice, computerChoice) {
     const roundDecider = hVal - cVal;
     if (roundDecider === 0) {
         console.log("It's a draw! both players drew " + computerChoice);
+        return -1
     } else if (roundDecider === 1 || roundDecider === -2) {
         console.log("You win! " + humanChoice + " beats " + computerChoice);
+        return 1
     } else if (roundDecider === -1 || roundDecider === 2) {
         console.log("You lose... " + computerChoice + " beats " + humanChoice);
+        return 0
     }
 }
 
