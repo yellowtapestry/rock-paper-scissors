@@ -28,6 +28,7 @@ function main() {
     // Draw
     if (humanScore === computerScore) {
         console.log("Game Over. It's a tie");
+        return;
     }
 
     if (humanScore > computerScore) {
