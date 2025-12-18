@@ -1,48 +1,73 @@
 function main() {
+    let gameActive = false;
+    msgLog = document.querySelector('#round-log');
+
+    const playButton = document.querySelector('#play');
+    playButton.addEventListener('click', (e) => {
+        gameActive = true;
+
+        msg = document.createElement('p');
+        msg.textContent = 'Game Started. Scissors...Paper...Rock...';
+        msgLog.appendChild(msg);
+    });
+
+    // Creating input buttons
+    const choices = document.querySelector('#choices');
+    choices.addEventListener('click', (e) => {
+        let target = e.target;
+        if (target.matches('button')) {
+            // pull rps choice from HTML data attribute
+            const value = target.dataset.choice;
+            pickMsg = document.createElement('p');
+            pickMsg.textContent = "You selected:" + value;
+            msgLog.appendChild(pickMsg);
+
+            playRound(value, getComputerChoice())
+        }
+    })
+
+    // Starting Game Trigger
     let humanScore = 0;
     let computerScore = 0;
 
-    let num_games = 1
-    num_games = prompt("How many games would you like to play? ")
-
-    for (let i = 0; i < num_games; i++) {
-        let humanChoice = getHumanChoice();
-        let computerChoice = getComputerChoice();
-
-        // Playing a round, and result
-        let result = playRound(humanChoice, computerChoice);
-        if (result === -1) {
-            continue; // Draw
-        } else if (result === 1) {
-            humanScore += 1; // Win
-        } else if (result === 0) {
-            computerScore += 1; // Lose, CPU wins
-        }
-    }
-
     // Game Finished, display scores
-    console.log("All games finished.");
-    console.log("Your score: " + "["+ humanScore +"]");
-    console.log("CPU score: " + "["+computerScore +"]");
+    const resultSection = document.querySelector('results');
+    const myResult = document.createElement("p");
+    const cpuResult = document.createElement("p");
+    myResult.textContent = "Your score: " + "["+ humanScore +"]";
+    cpuResult.textContent = "CPU score: " + "["+computerScore +"]";
 
     // Draw
     if (humanScore === computerScore) {
-        console.log("Game Over. It's a tie");
+        const tieMsg = document.createElement("p");
+        tieMsg.textContent = "Game Over. It's a tie";
+        resultSection.appendChild(tieMsg);
         return;
     }
 
     if (humanScore > computerScore) {
-        console.log("Game Over. You Win!")
+        const winMsg = document.createElement("p");
+        winMsg.textContent = "Game Over. You Win!";
+        resultSection.appendChild(winMsg);
     } else {
-        console.log("Game Over. You Lost...")
+        const loseMsg = document.createElement("p");
+        loseMsg.textContent = "Game Over. You Lost...";
+        resultSection.appendChild(loseMsg);
     }
 }
 
 function playRound(humanChoice, computerChoice) {
+    const roundDiv = document.querySelector('round-log');
     let hVal = 0;
     let cVal = 0;
-    console.log("Playing a round! You picked: " + humanChoice);
-    console.log("Computer picked: " + computerChoice);
+
+    const startMsg = document.createElement("p");
+    startMsg.textContent ="Playing a round! You picked: " + humanChoice;
+    roundDiv.appendChild(startMsg);
+
+    const cpuMsg = document.createElement("p");
+    cpuMsg.textContent = "Computer picked: " + computerChoice;
+    roundDiv.appendChild(cpuMsg);
 
     if (humanChoice === 'rock') {
         hVal = 0;
@@ -70,16 +95,18 @@ function playRound(humanChoice, computerChoice) {
      */
 
     const roundDecider = hVal - cVal;
+    const messageNode = document.createElement("p");
     if (roundDecider === 0) {
-        console.log("It's a draw! both players drew " + computerChoice);
+        messageNode.textContent = "It's a draw! both players drew " + computerChoice;
         return -1
     } else if (roundDecider === 1 || roundDecider === -2) {
-        console.log("You win! " + humanChoice + " beats " + computerChoice);
+        messageNode.textContent = "You win! " + humanChoice + " beats " + computerChoice;
         return 1
     } else if (roundDecider === -1 || roundDecider === 2) {
-        console.log("You lose... " + computerChoice + " beats " + humanChoice);
+        messageNode.textContent = "You lose... " + computerChoice + " beats " + humanChoice;
         return 0
     }
+    roundLogNode.appendChild(messageNode);
 }
 
 function getComputerChoice() {
@@ -98,9 +125,9 @@ function getComputerChoice() {
     return choice;
 }
 
-function getHumanChoice() {
+function getHumanChoice(e) {
     let pick = '';
-    let choice = prompt('Choose: Rock, Paper, Scissors')
+    let choice = e.target;
     choice = choice.toLowerCase();
 
     if (choice === 'rock') {
