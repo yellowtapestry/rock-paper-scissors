@@ -26,6 +26,7 @@ function main() {
     let humanScore = 0;
     let cpuScore = 0;
     let gameOver = false;
+    let roundsPlayed = 0;
 
     // Creating input buttons
     const choices = document.querySelector('#choices');
@@ -38,66 +39,44 @@ function main() {
         }
 
         if (target.matches('button') && gameActive) {
-            roundsPlayed = 0;
             roundLimit = Number(numRounds.value)
             // pull rps choice from HTML data attribute
-            const value = target.dataset.choice;
+            const humanChoice = target.dataset.choice;
             pickMsg = document.createElement('p');
-            pickMsg.textContent = "You selected: " + value;
+            pickMsg.textContent = "You selected: " + humanChoice;
             roundLog.appendChild(pickMsg);
 
             cpuChoice = getComputerChoice();
             cpuMsg = document.createElement('p');
-            cpuMsg.textContent = "CPU selected: " + computerChoice;
+            cpuMsg.textContent = "CPU selected: " + cpuChoice;
             roundLog.appendChild(cpuMsg);
 
             // Playing a round here, and displaying appropriate messages
-            roundResult = playRound(value, getComputerChoice());
+            roundResult = playRound(humanChoice, getComputerChoice());
             resultMsg = document.createElement('p');
             if (roundResult === 'tie') {
                 // do nothing to score if tie
-                resultMsg.textContent = "It's a tie! both players drew " + computerChoice;
+                resultMsg.textContent = "It's a tie! both players drew " + cpuChoice;
             } else if (roundResult === 'win') {
                 humanScore += 1;
-                resultMsg.textContent = "You win! " + humanChoice + " beats " + computerChoice;
+                resultMsg.textContent = "You win! " + humanChoice + " beats " + cpuChoice;
             } else if (roundResult === 'lose') {
                 cpuScore += 1;
-                resultMsg.textContent = "You lost... " + computerChoice + " beats " + humanChoice;
+                resultMsg.textContent = "You lost... " + cpuChoice + " beats " + humanChoice;
             }
             roundLog.appendChild(resultMsg);
             // Incrementing round counter after round is played
             roundsPlayed += 1;
             if (roundsPlayed >= roundLimit) {
                 gameOver = true;
+                console.log('game over branch activated');
             }
         }
     })
 
     // Game Finished, display scores
     if (gameOver) {
-        const resultSection = document.querySelector('#results');
-        const myResult = document.createElement("p");
-        const cpuResult = document.createElement("p");
-        myResult.textContent = "Your final score: " + "[" + humanScore + "]";
-        cpuResult.textContent = "CPU final score: " + "[" + computerScore + "]";
-
-        // Draw
-        if (humanScore === computerScore) {
-            const tieMsg = document.createElement("p");
-            tieMsg.textContent = "Game Over. It's a tie";
-            resultSection.appendChild(tieMsg);
-            return;
-        }
-
-        if (humanScore > computerScore) {
-            const winMsg = document.createElement("p");
-            winMsg.textContent = "Game Over. You Win!";
-            resultSection.appendChild(winMsg);
-        } else {
-            const loseMsg = document.createElement("p");
-            loseMsg.textContent = "Game Over. You Lost...";
-            resultSection.appendChild(loseMsg);
-        }
+        displayResult();
     }
 }
 
@@ -130,14 +109,46 @@ function playRound(humanChoice, computerChoice) {
     Lose: scissors - rock: 2
      */
 
-    const roundDecider = hVal - cVal;
-    const messageNode = document.createElement("p");
-    if (roundDecider === 0) {
+    const decider = hVal - cVal;
+    if (decider === 0) {
         return 'tie'
-    } else if (roundDecider === 1 || roundDecider === -2) {
+    } else if (decider === 1 || decider === -2) {
         return 'win'
-    } else if (roundDecider === -1 || roundDecider === 2) {
+    } else if (decider === -1 || decider === 2) {
         return 'lose'
+    }
+}
+
+function displayResult() {
+    const resultSection = document.querySelector('#results');
+    const myResult = document.createElement("p");
+    const cpuResult = document.createElement("p");
+
+    // Removing ui
+    const choiceButtons = document.querySelectorAll("[data-choice]");
+    choiceButtons.forEach((choice) => {
+        choice.remove();
+    })
+
+    myResult.textContent = "Your final score: " + "[" + humanScore + "]";
+    cpuResult.textContent = "CPU final score: " + "[" + computerScore + "]";
+
+    // Draw
+    if (humanScore === computerScore) {
+        const tieMsg = document.createElement("p");
+        tieMsg.textContent = "Game Over. It's a tie";
+        resultSection.appendChild(tieMsg);
+        return;
+    }
+
+    if (humanScore > computerScore) {
+        const winMsg = document.createElement("p");
+        winMsg.textContent = "Game Over. You Win!";
+        resultSection.appendChild(winMsg);
+    } else {
+        const loseMsg = document.createElement("p");
+        loseMsg.textContent = "Game Over. You Lost...";
+        resultSection.appendChild(loseMsg);
     }
 }
 
