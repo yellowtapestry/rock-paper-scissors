@@ -1,23 +1,25 @@
 function main() {
     let gameActive = false;
-    messageAppended = false;
-    roundLog = document.querySelector('#round-log');
+    let messageAppended = false;
+    let numRounds; // default 1
+    const roundLog = document.querySelector('#round-log');
 
     const playButton = document.querySelector('#play');
     playButton.addEventListener('click', (e) => {
         gameActive = true;
 
         if (!messageAppended) {
-            msg = document.createElement('p');
-            msg.textContent = 'Game Started. Enter how many rounds you would like to play';
+            const msg = document.createElement('p');
+            msg.textContent = 'Enter how many rounds you would like to play.';
             roundLog.appendChild(msg);
 
             // Creating input
             numRounds = document.createElement('input');
             numRounds.type = 'number';
-            numRounds.placeholder = 1;
+            numRounds.min = "1";
+            numRounds.step = "1";
+            numRounds.value = '1';
             roundLog.appendChild(numRounds);
-
             messageAppended = true;
         }
     });
@@ -25,7 +27,6 @@ function main() {
     // Starting Game Trigger
     let humanScore = 0;
     let cpuScore = 0;
-    let gameOver = false;
     let roundsPlayed = 0;
 
     // Creating input buttons
@@ -39,21 +40,22 @@ function main() {
         }
 
         if (target.matches('button') && gameActive) {
-            roundLimit = Number(numRounds.value)
+            const roundLimit = Number(numRounds.value)
+
             // pull rps choice from HTML data attribute
             const humanChoice = target.dataset.choice;
-            pickMsg = document.createElement('p');
+            const pickMsg = document.createElement('p');
             pickMsg.textContent = "You selected: " + humanChoice;
             roundLog.appendChild(pickMsg);
 
-            cpuChoice = getComputerChoice();
-            cpuMsg = document.createElement('p');
+            const cpuChoice = getComputerChoice();
+            const cpuMsg = document.createElement('p');
             cpuMsg.textContent = "CPU selected: " + cpuChoice;
             roundLog.appendChild(cpuMsg);
 
             // Playing a round here, and displaying appropriate messages
-            roundResult = playRound(humanChoice, getComputerChoice());
-            resultMsg = document.createElement('p');
+            const roundResult = playRound(humanChoice, cpuChoice);
+            const resultMsg = document.createElement('p');
             if (roundResult === 'tie') {
                 // do nothing to score if tie
                 resultMsg.textContent = "It's a tie! both players drew " + cpuChoice;
@@ -68,16 +70,11 @@ function main() {
             // Incrementing round counter after round is played
             roundsPlayed += 1;
             if (roundsPlayed >= roundLimit) {
-                gameOver = true;
-                console.log('game over branch activated');
+                // Game Finished, display scores
+                displayResult(humanScore, cpuScore);
             }
         }
     })
-
-    // Game Finished, display scores
-    if (gameOver) {
-        displayResult();
-    }
 }
 
 function playRound(humanChoice, computerChoice) {
@@ -119,10 +116,12 @@ function playRound(humanChoice, computerChoice) {
     }
 }
 
-function displayResult() {
+function displayResult(score, cpuScore) {
     const resultSection = document.querySelector('#results');
     const myResult = document.createElement("p");
     const cpuResult = document.createElement("p");
+    myResult.textContent = "Your final score: " + "[" + score + "]";
+    cpuResult.textContent = "CPU final score: " + "[" + cpuScore + "]";
 
     // Removing ui
     const choiceButtons = document.querySelectorAll("[data-choice]");
@@ -130,18 +129,15 @@ function displayResult() {
         choice.remove();
     })
 
-    myResult.textContent = "Your final score: " + "[" + humanScore + "]";
-    cpuResult.textContent = "CPU final score: " + "[" + computerScore + "]";
-
     // Draw
-    if (humanScore === computerScore) {
+    if (score === cpuScore) {
         const tieMsg = document.createElement("p");
         tieMsg.textContent = "Game Over. It's a tie";
         resultSection.appendChild(tieMsg);
         return;
     }
 
-    if (humanScore > computerScore) {
+    if (score > cpuScore) {
         const winMsg = document.createElement("p");
         winMsg.textContent = "Game Over. You Win!";
         resultSection.appendChild(winMsg);
@@ -166,21 +162,6 @@ function getComputerChoice() {
         choice = 'scissors';
     }
     return choice;
-}
-
-function getHumanChoice(e) {
-    let pick = '';
-    let choice = e.target;
-    choice = choice.toLowerCase();
-
-    if (choice === 'rock') {
-        pick = 'rock';
-    } else if (choice === 'paper') {
-        pick = 'paper';
-    } else {
-        pick = 'scissors';
-    }
-    return pick;
 }
 
 main()
