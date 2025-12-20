@@ -1,73 +1,109 @@
 function main() {
     let gameActive = false;
-    msgLog = document.querySelector('#round-log');
+    messageAppended = false;
+    roundLog = document.querySelector('#round-log');
 
     const playButton = document.querySelector('#play');
     playButton.addEventListener('click', (e) => {
         gameActive = true;
 
-        msg = document.createElement('p');
-        msg.textContent = 'Game Started. Scissors...Paper...Rock...';
-        msgLog.appendChild(msg);
+        if (!messageAppended) {
+            msg = document.createElement('p');
+            msg.textContent = 'Game Started. Enter how many rounds you would like to play';
+            roundLog.appendChild(msg);
+
+            // Creating input
+            numRounds = document.createElement('input');
+            numRounds.type = 'number';
+            numRounds.placeholder = 1;
+            roundLog.appendChild(numRounds);
+
+            messageAppended = true;
+        }
     });
+
+    // Starting Game Trigger
+    let humanScore = 0;
+    let cpuScore = 0;
+    let gameOver = false;
 
     // Creating input buttons
     const choices = document.querySelector('#choices');
     choices.addEventListener('click', (e) => {
         let target = e.target;
-        if (target.matches('button')) {
+        if (!gameActive) {
+            const msg = document.createElement('p');
+            msg.textContent = "You must start the game first.";
+            roundLog.appendChild(msg);
+        }
+
+        if (target.matches('button') && gameActive) {
+            roundsPlayed = 0;
+            roundLimit = Number(numRounds.value)
             // pull rps choice from HTML data attribute
             const value = target.dataset.choice;
             pickMsg = document.createElement('p');
-            pickMsg.textContent = "You selected:" + value;
-            msgLog.appendChild(pickMsg);
+            pickMsg.textContent = "You selected: " + value;
+            roundLog.appendChild(pickMsg);
 
-            playRound(value, getComputerChoice())
+            cpuChoice = getComputerChoice();
+            cpuMsg = document.createElement('p');
+            cpuMsg.textContent = "CPU selected: " + computerChoice;
+            roundLog.appendChild(cpuMsg);
+
+            // Playing a round here, and displaying appropriate messages
+            roundResult = playRound(value, getComputerChoice());
+            resultMsg = document.createElement('p');
+            if (roundResult === 'tie') {
+                // do nothing to score if tie
+                resultMsg.textContent = "It's a tie! both players drew " + computerChoice;
+            } else if (roundResult === 'win') {
+                humanScore += 1;
+                resultMsg.textContent = "You win! " + humanChoice + " beats " + computerChoice;
+            } else if (roundResult === 'lose') {
+                cpuScore += 1;
+                resultMsg.textContent = "You lost... " + computerChoice + " beats " + humanChoice;
+            }
+            roundLog.appendChild(resultMsg);
+            // Incrementing round counter after round is played
+            roundsPlayed += 1;
+            if (roundsPlayed >= roundLimit) {
+                gameOver = true;
+            }
         }
     })
 
-    // Starting Game Trigger
-    let humanScore = 0;
-    let computerScore = 0;
-
     // Game Finished, display scores
-    const resultSection = document.querySelector('results');
-    const myResult = document.createElement("p");
-    const cpuResult = document.createElement("p");
-    myResult.textContent = "Your score: " + "["+ humanScore +"]";
-    cpuResult.textContent = "CPU score: " + "["+computerScore +"]";
+    if (gameOver) {
+        const resultSection = document.querySelector('#results');
+        const myResult = document.createElement("p");
+        const cpuResult = document.createElement("p");
+        myResult.textContent = "Your final score: " + "[" + humanScore + "]";
+        cpuResult.textContent = "CPU final score: " + "[" + computerScore + "]";
 
-    // Draw
-    if (humanScore === computerScore) {
-        const tieMsg = document.createElement("p");
-        tieMsg.textContent = "Game Over. It's a tie";
-        resultSection.appendChild(tieMsg);
-        return;
-    }
+        // Draw
+        if (humanScore === computerScore) {
+            const tieMsg = document.createElement("p");
+            tieMsg.textContent = "Game Over. It's a tie";
+            resultSection.appendChild(tieMsg);
+            return;
+        }
 
-    if (humanScore > computerScore) {
-        const winMsg = document.createElement("p");
-        winMsg.textContent = "Game Over. You Win!";
-        resultSection.appendChild(winMsg);
-    } else {
-        const loseMsg = document.createElement("p");
-        loseMsg.textContent = "Game Over. You Lost...";
-        resultSection.appendChild(loseMsg);
+        if (humanScore > computerScore) {
+            const winMsg = document.createElement("p");
+            winMsg.textContent = "Game Over. You Win!";
+            resultSection.appendChild(winMsg);
+        } else {
+            const loseMsg = document.createElement("p");
+            loseMsg.textContent = "Game Over. You Lost...";
+            resultSection.appendChild(loseMsg);
+        }
     }
 }
 
 function playRound(humanChoice, computerChoice) {
-    const roundDiv = document.querySelector('round-log');
     let hVal = 0;
     let cVal = 0;
-
-    const startMsg = document.createElement("p");
-    startMsg.textContent ="Playing a round! You picked: " + humanChoice;
-    roundDiv.appendChild(startMsg);
-
-    const cpuMsg = document.createElement("p");
-    cpuMsg.textContent = "Computer picked: " + computerChoice;
-    roundDiv.appendChild(cpuMsg);
 
     if (humanChoice === 'rock') {
         hVal = 0;
@@ -97,16 +133,12 @@ function playRound(humanChoice, computerChoice) {
     const roundDecider = hVal - cVal;
     const messageNode = document.createElement("p");
     if (roundDecider === 0) {
-        messageNode.textContent = "It's a draw! both players drew " + computerChoice;
-        return -1
+        return 'tie'
     } else if (roundDecider === 1 || roundDecider === -2) {
-        messageNode.textContent = "You win! " + humanChoice + " beats " + computerChoice;
-        return 1
+        return 'win'
     } else if (roundDecider === -1 || roundDecider === 2) {
-        messageNode.textContent = "You lose... " + computerChoice + " beats " + humanChoice;
-        return 0
+        return 'lose'
     }
-    roundLogNode.appendChild(messageNode);
 }
 
 function getComputerChoice() {
